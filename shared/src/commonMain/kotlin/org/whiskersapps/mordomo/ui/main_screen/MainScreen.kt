@@ -3,25 +3,12 @@ package org.whiskersapps.mordomo.ui.main_screen
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -31,12 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.*
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.TextStyle
@@ -44,22 +26,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import lib.CopyImage
-import lib.CopyText
-import lib.Entry
-import lib.Form
-import lib.OpenApp
-import lib.OpenUrl
-import lib.Plugin
-import lib.ShowEntries
+import lib.*
 import mordomo.shared.generated.resources.Res
 import mordomo.shared.generated.resources.base_icon
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import org.whiskersapps.mordomo.core.utils.getImageFromPath
 import org.whiskersapps.mordomo.ui.shared.LocalTheme
-import org.whiskersapps.mordomo.ui.shared.MordomoTheme
-import java.time.LocalTime
 import org.whiskersapps.mordomo.ui.main_screen.MainScreenIntent as Intent
 import org.whiskersapps.mordomo.ui.main_screen.MainScreenState as State
 
@@ -111,6 +84,31 @@ fun MainScreen(
         }
     }
 
+    fun onEnter() {
+        val action = state.entries[state.selectionIndex].action ?: return
+
+        val confirm = when (action) {
+            is CopyImage -> action.confirm
+            is CopyText -> action.confirm
+            is Form -> action.confirm
+            is OpenApp -> action.confirm
+            is OpenUrl -> action.confirm
+            is Plugin -> action.confirm
+            is ShowEntries -> action.confirm
+        }
+
+        if (confirm) {
+            if (showConfirmWarning) {
+                showConfirmWarning = false
+                onIntent(Intent.EnterClick)
+            } else {
+                showConfirmWarning = true
+            }
+        } else {
+            onIntent(Intent.EnterClick)
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -138,29 +136,12 @@ fun MainScreen(
                     }
 
                     Key.Enter if event.type == KeyEventType.KeyDown -> {
-                        val action = state.entries[state.selectionIndex].action ?: return@onPreviewKeyEvent true
+                        onEnter()
+                        true
+                    }
 
-                        val confirm = when (action) {
-                            is CopyImage -> action.confirm
-                            is CopyText -> action.confirm
-                            is Form -> action.confirm
-                            is OpenApp -> action.confirm
-                            is OpenUrl -> action.confirm
-                            is Plugin -> action.confirm
-                            is ShowEntries -> action.confirm
-                        }
-
-                        if (confirm) {
-                            if (showConfirmWarning) {
-                                showConfirmWarning = false
-                                onIntent(Intent.EnterClick)
-                            } else {
-                                showConfirmWarning = true
-                            }
-                        } else {
-                            onIntent(Intent.EnterClick)
-                        }
-
+                    Key.NumPadEnter if event.type == KeyEventType.KeyDown -> {
+                        onEnter()
                         true
                     }
 

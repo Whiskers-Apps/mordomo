@@ -151,14 +151,21 @@ class AppsRepository(
     }
 
     fun openApp(path: String) {
-        val name = File(path).name
+        println("Opening app at $path")
 
         thread {
             try {
-                ProcessBuilder("gtk-launch", name)
-                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                    .redirectError(ProcessBuilder.Redirect.DISCARD)
-                    .start()
+                val pb = ProcessBuilder("gio", "launch", path)
+                    .redirectOutput(ProcessBuilder.Redirect.INHERIT)
+                    .redirectError(ProcessBuilder.Redirect.INHERIT)
+
+                // Without this Java/KMP apps crash. Nuvio is one of them.
+                pb.environment().apply {
+                    remove("_JPACKAGE_LAUNCHER")
+                    remove("LD_LIBRARY_PATH")
+                }
+
+                pb.start()
 
             } catch (e: Exception) {
                 println("Failed to open app. $e")
