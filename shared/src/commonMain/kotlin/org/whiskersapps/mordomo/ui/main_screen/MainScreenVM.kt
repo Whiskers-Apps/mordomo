@@ -104,6 +104,13 @@ class MainScreenVM(
                 return@launch
             }
 
+            if (text.trim() == "*") {
+                val entries = appsRepository.apps.map { it.asEntry() }
+
+                _state.update { it.copy(entries = entries, selectionIndex = 0, context = "Apps") }
+                return@launch
+            }
+
             val split = KeywordSplit(text)
             val settings = settingsRepository.settings.value!!
 

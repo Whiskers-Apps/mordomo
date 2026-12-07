@@ -36,6 +36,7 @@ import mordomo.shared.generated.resources.home
 import mordomo.shared.generated.resources.info
 import mordomo.shared.generated.resources.loupe
 import mordomo.shared.generated.resources.palette
+import mordomo.shared.generated.resources.puzzle
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
@@ -81,34 +82,6 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Row(
-                Modifier.fillMaxWidth()
-                    .clip(CircleShape)
-                    .background(LocalTheme.current.main)
-                    .clickable {
-                        onIntent(Intent.Back)
-                    }
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    modifier = Modifier.size(16.dp),
-                    painter = painterResource(Res.drawable.arrow_left),
-                    contentDescription = null,
-                    tint = LocalTheme.current.textMain,
-                )
-
-                Spacer(Modifier.width(8.dp))
-
-                Text(
-                    text = "Back",
-                    color = LocalTheme.current.textMain,
-                )
-            }
-
-            Spacer(Modifier.height(8.dp))
-
             Tab(
                 icon = Res.drawable.home,
                 text = "General",
@@ -131,7 +104,7 @@ fun SettingsScreen(
             )
 
             Tab(
-                icon = Res.drawable.file,
+                icon = Res.drawable.puzzle,
                 text = "Plugins",
                 selected = state.tab == SettingsTab.Plugins,
                 onClick = { onIntent(Intent.TabSelect(SettingsTab.Plugins)) }
@@ -153,6 +126,28 @@ fun SettingsScreen(
         }
 
         Column(Modifier.padding(24.dp)) {
+            Row(
+                Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(LocalTheme.current.secondary)
+                    .clickable {
+                        onIntent(Intent.Back)
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    modifier = Modifier.size(24.dp),
+                    painter = painterResource(Res.drawable.arrow_left),
+                    contentDescription = null,
+                    tint = LocalTheme.current.textMain,
+                )
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+
             when (state.tab) {
                 SettingsTab.General -> {
                     GeneralTabRoot()
